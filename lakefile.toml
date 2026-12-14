@@ -1,0 +1,12 @@
+name = "OnRta"
+version = "0.1.0"
+defaultTargets = ["OnRta", "Gen", "Rules"]
+
+[[lean_lib]]
+name = "OnRta"
+
+[[lean_lib]]
+name = "Gen"
+
+[[lean_lib]]
+name = "Rules"

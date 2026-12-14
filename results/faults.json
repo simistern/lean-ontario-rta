@@ -1,0 +1,140 @@
+{
+  "internalFaults": [
+    {
+      "instrument": "S.O. 2006, c. 17",
+      "site": "PART_V:47.3",
+      "target": "810"
+    },
+    {
+      "instrument": "S.O. 2006, c. 17",
+      "site": "PART_V.1:94.10",
+      "target": "171.9"
+    },
+    {
+      "instrument": "S.O. 2006, c. 17",
+      "site": "PART_V.1:94.10",
+      "target": "171.8.1"
+    },
+    {
+      "instrument": "S.O. 2006, c. 17",
+      "site": "PART_V.1:94.10",
+      "target": "171.8.1"
+    },
+    {
+      "instrument": "S.O. 2006, c. 17",
+      "site": "PART_XIII:219",
+      "target": "349"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_I:6",
+      "target": "100"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_I:6",
+      "target": "100"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_II:10",
+      "target": "111"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_II:11",
+      "target": "111"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_II:12",
+      "target": "111"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_II:12",
+      "target": "111"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:63",
+      "target": "68"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:64",
+      "target": "94.2"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:64",
+      "target": "94.2"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:64",
+      "target": "94.2"
+    },
+    {
+      "instrument": "O. Reg. 516/06",
+      "site": "PART_VIII:64",
+      "target": "94.2"
+    },
+    {
+      "instrument": "O. Reg. 240/26",
+      "site": "body:1",
+      "target": "57"
+    }
+  ],
+  "actRefFaults": [],
+  "externalFaults": [
+    {
+      "instrument": "S.O. 2006, c. 17",
+      "site": "PART_V:47.3",
+      "target": "Criminal Code (Canada)"
+    }
+  ],
+  "duplicateSections": [],
+  "repealedInternalRefs": [
+    {
+      "instrument": "O. Reg. 9/18",
+      "site": "body:1",
+      "target": "6"
+    }
+  ]
+}

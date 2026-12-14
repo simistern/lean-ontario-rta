@@ -1,0 +1,9 @@
+.lake/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.local
+data/raw/
+web/dist/
