@@ -182,3 +182,13 @@ footer span { margin-right: auto; }
   #qa-btn svg { display: none; }
   #qa-input { font-size: 16px; }
 }
+
+.answer-box h4 { font-size: 19px; line-height: 1.35; margin: 0 0 10px; }
+.answer-box .source-link { font-size: 16px; margin: 0 0 18px; }
+.answer-box .law-text {
+  white-space: pre-line; overflow-wrap: anywhere;
+  font-size: 18px; line-height: 1.55; margin: 16px 0 24px;
+  border-left-color: var(--focus);
+}
+.answer-box details .law-text { font-size: 17px; margin-top: 0; }
+.answer-box details .source-link { margin: 0; }

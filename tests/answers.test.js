@@ -6,8 +6,10 @@ import { renderAnswer } from "../web/answers.js";
 const data = JSON.parse(readFileSync(new URL("../web/data/report-bundle.json", import.meta.url)));
 const html = q => renderAnswer(data, q);
 const lead = q => html(q).split("<details>")[0];
+const plain = q => html(q).match(/<summary>In plain language<\/summary><p>(.*?)<\/p>/)?.[1] || "";
+const act = label => data.sections.find(s => s.slug === "06r17" && s.label === label);
 
-test("plain questions get short answers and collapsed sources", () => {
+test("common questions show the law first and keep the short explanation separate", () => {
   for (const [q, answer, law] of [
     ["How often can my landlord raise the rent?", /12 months.*90 days/, "119"],
     ["How much can my landlord raise my rent?", /2.1%.*1.9%/, "120"],
@@ -28,23 +30,24 @@ test("plain questions get short answers and collapsed sources", () => {
     ["How much heat must my landlord provide?", /Toronto.*21°C/, "15"],
   ]) {
     const result = html(q);
-    assert.match(lead(q), answer, q);
-    assert.doesNotMatch(lead(q), /S\.O\. 2006|O\. Reg\.|<blockquote>|<details open/);
-    assert.ok(result.includes(`Section ${law} —`), q);
-    assert.match(result, /<details><summary>Read the law<\/summary>/);
+    assert.match(plain(q), answer, q);
+    assert.match(lead(q), /<blockquote class="law-text">/, q);
+    assert.ok(!lead(q).includes(plain(q)), q);
+    assert.ok(result.includes(`Section ${law} `), q);
+    assert.match(result, /<details><summary>In plain language<\/summary>/);
   }
 });
 
 test("form matches respect boundaries and exceptions", () => {
   assert.doesNotMatch(html("N1"), /\bN1[23]\b/);
-  assert.match(lead("Does 120 days notice waive N12 compensation?"), /120 days.*September 21, 2026.*never applies to a buyer/);
-  assert.match(lead("Bad faith N12"), /T5/);
-  assert.match(lead("My landlord’s 120 day N12"), /buyer’s own use/);
-  assert.match(lead("N-8"), /28 days/);
-  assert.match(lead("N5"), /20 days.*14 days/);
-  assert.match(lead("N6"), /20 days.*10 days/);
-  assert.match(lead("N7"), /10 days/);
-  assert.match(lead("I got a 60 day rent increase notice"), /90 days/);
+  assert.match(plain("Does 120 days notice waive N12 compensation?"), /120 days.*September 21, 2026.*never applies to a buyer/);
+  assert.match(plain("Bad faith N12"), /T5/);
+  assert.match(plain("My landlord’s 120 day N12"), /buyer’s own use/);
+  assert.match(plain("N-8"), /28 days/);
+  assert.match(plain("N5"), /20 days.*14 days/);
+  assert.match(plain("N6"), /20 days.*10 days/);
+  assert.match(plain("N7"), /10 days/);
+  assert.match(plain("I got a 60 day rent increase notice"), /90 days/);
   for (const {code} of data.forms) assert.ok(html(code).includes("Forms and instructions"), code);
 });
 
@@ -87,9 +90,67 @@ test("rent notice questions do not get the percentage limit", () => {
     "How much notice does my landlord need to give for a rent increase?",
     "How much notice to increase rent in 2027?",
     "My rent is being raised, how much notice should I get?",
-  ]) assert.match(lead(q), /90 days/, q);
-  assert.match(lead("Can they raise the rent by 10%?"), /2.1%.*1.9%/);
-  assert.match(lead("How many days notice do I need to give my landlord?"), /60 days/);
-  assert.match(lead("Can my landlord turn off my water?"), /essential services/);
-  assert.match(lead("Can I leave early?"), /N11/);
+  ]) assert.match(plain(q), /90 days/, q);
+  assert.match(plain("Can they raise the rent by 10%?"), /2.1%.*1.9%/);
+  assert.match(plain("How many days notice do I need to give my landlord?"), /60 days/);
+  assert.match(plain("Can my landlord turn off my water?"), /essential services/);
+  assert.match(plain("Can I leave early?"), /N11/);
+});
+
+test("dog questions quote section 14 verbatim and include the full animal eviction test", () => {
+  const q = "Can I have dogs in my apartment?";
+  const law = "14 A provision in a tenancy agreement prohibiting the presence of animals in or about the residential complex is void. 2006, c. 17, s. 14.";
+  assert.ok(lead(q).includes(`<blockquote class="law-text">${law}</blockquote>`));
+  assert.ok(lead(q).includes("https://www.ontario.ca/laws/statute/06r17#BK19"));
+  assert.match(plain(q), /Condos may have separate pet rules/);
+  assert.match(html(q), /<details><summary>Section 76 — Application based on animals<\/summary>/);
+  assert.ok(html(q).includes(act("76").text));
+  for (const query of ["Can I get evicted over a dog?", "My neighbour is allergic to my cat", "My puppy keeps barking"]) {
+    assert.ok(lead(query).includes(act("76").text), query);
+    assert.ok(lead(query).includes("https://www.ontario.ca/laws/statute/06r17#BK104"));
+    assert.ok(html(query).includes(law));
+  }
+  assert.ok(lead("s. 76(3)").includes(act("76").text.split("\n").at(-1)));
+  assert.doesNotMatch(lead("s. 76(3)"), /\(2\) The Board/);
+  assert.match(html("s. 76(3)"), /Read all of section 76/);
+  assert.equal(html("subsection 76(3)"), html("s. 76(3)"));
+  assert.equal(html("76(3)"), html("s. 76(3)"));
+  assert.ok(lead("Section 14").includes(law));
+  assert.equal(plain("Section 14"), "");
+});
+
+test("the first quote covers the requested issue and preserves qualifications", () => {
+  for (const [q, pattern] of [
+    ["How often can my landlord increase rent?", /at least 12 months/],
+    ["When can my landlord enter without notice?", /emergency/],
+    ["Can my landlord show my apartment to buyers?", /purchaser/],
+    ["I share my kitchen with my landlord", /required to share a bathroom or kitchen/],
+    ["LTB review deadline", /within 15 days.*extend the time/],
+    ["Can I withhold rent if I don’t get a standard lease?", /21 days/],
+    ["Does 120 days’ notice affect N12 compensation?", /at least 120 days/],
+    ["How much notice if I'm given an N4?", /7th day/],
+    ["section 47.0.1", /Section 47\.0\.1/],
+  ]) assert.match(lead(q), pattern, q);
+});
+
+test("pending changes, revoked ranges and schedules stay separate from current sections", () => {
+  const pending = data.sections.filter(s => s.pendingText);
+  assert.deepEqual(pending.map(s => s.label), ["50", "73", "94.10", "167", "241", "241.1"]);
+  for (const s of pending) {
+    const q = "Section " + s.label;
+    assert.ok(!s.text.includes(s.pendingText));
+    const quote = lead(q).match(/<blockquote class="law-text">([\s\S]*?)<\/blockquote>/)[1];
+    const decode = text => text.replaceAll("&amp;", "&").replaceAll("&#39;", "'").replaceAll("&quot;", '"');
+    assert.equal(decode(quote), s.text);
+    const future = html(q).match(/Changes not yet in force<\/summary><p class="pre-wrap">([\s\S]*?)<\/p>/)[1];
+    assert.equal(decode(future), s.pendingText);
+    assert.match(html(q), /<details><summary>Changes not yet in force<\/summary>/);
+  }
+  assert.match(lead("section 165.1"), /not in force/);
+  assert.match(lead("section 247"), /247–260 \(omitted\)/);
+  assert.match(lead("394/10 s. 8"), /8–9 \(revoked\)/);
+  assert.doesNotMatch(lead("516/06 s. 64"), /Concrete fences/);
+  assert.match(html("516/06"), /#BK78/);
+  assert.match(lead("516/06 s. 35"), /an allocation factor was determined/);
+  assert.match(lead("516/06 s. 54"), /revoked/);
 });

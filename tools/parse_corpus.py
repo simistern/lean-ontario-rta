@@ -118,6 +118,7 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
     current_part_title = ""
     pending_headnote = ""
     sections: list[dict] = []
+    supplements: list[dict] = []
     defs: list[str] = []
     cur_sec: dict | None = None
 
@@ -132,7 +133,7 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
         "partnum", "heading1", "headingx", "headnote",
         "section", "subsection", "paragraph", "subpara",
         "clause", "subclause", "subsubpara", "subsubclause",
-        "definition", "firstdef", "defclause", "schedule",
+        "definition", "firstdef", "defclause", "defsubclause", "parawindt2", "schedule",
         "equation", "equationind1", "equationind2", "table",
     }
 
@@ -162,6 +163,9 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
         if not txt:
             continue
 
+        # Keep the wording and punctuation of the published paragraphs. Joining
+        # inline tags with spaces would add spaces before commas and periods.
+        printed = " ".join(el.get_text().split())
         base_cls = matched_base
 
         if base_cls == "partnum":
@@ -176,6 +180,19 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
 
         if base_cls == "schedule":
             current_ctx = "SCHEDULE"
+            # The schedule follows the last section, but is a separate source.
+            rows = []
+            for table in el.find_all_next("table"):
+                title_el = table.find_previous("p", class_="headingx-e")
+                if title_el:
+                    rows.append(" ".join(title_el.get_text().split()))
+                for row in table.find_all("tr"):
+                    rows.append(" | ".join(" ".join(cell.get_text().split()) for cell in row.find_all(["td", "th"])))
+            anchor = el.find("a", attrs={"name": True})
+            supplements.append({
+                "label": "Schedule", "headnote": printed.removeprefix("Schedule").strip(),
+                "anchor": anchor["name"] if anchor else "", "fullText": "\n".join(rows),
+            })
             continue
 
         if base_cls == "headnote":
@@ -201,7 +218,12 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
                     "notInForce": not_in_force,
                     "subs": [],
                     "text": [txt],
+                    "published": [printed],
+                    "pending": [],
                 }
+                anchor = el.find("a", attrs={"name": True})
+                if anchor:
+                    cur_sec["anchor"] = anchor["name"]
                 pending_headnote = ""
                 # Check if section starts with subsection (1)
                 ssm = re.match(r"^\((\d+(?:\.\d+)?)\)", rest)
@@ -210,11 +232,25 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
                 sections.append(cur_sec)
             elif cur_sec is not None:
                 cur_sec["text"].append(txt)
+                # Some revoked ranges have a composite label, e.g. "54., 54."
+                # Do not append that label to the preceding active section.
+                revoked = re.match(r"^(\d+).*?\b(?:Revoked|Omitted|Repealed)\b", printed, re.I)
+                if revoked:
+                    supplements.append({"label": revoked[1], "headnote": "", "fullText": printed, "repealed": True})
+                else:
+                    cur_sec["published"].append(printed)
             continue
 
         if cur_sec is None:
             continue
 
+        # Y paragraphs are unproclaimed amendments. A whole Y section has
+        # its own notInForce flag. Mixed sections need two separate texts.
+        field = "pending" if not_in_force and not cur_sec["notInForce"] else "published"
+        if current_ctx != "SCHEDULE":
+            cur_sec[field].append(printed)
+        if base_cls in ("defsubclause", "parawindt2"):
+            continue
         cur_sec["text"].append(txt)
         if base_cls == "subsection":
             m = re.match(r"^\(([^)]+)\)", txt)
@@ -250,7 +286,11 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
 
     for sec in sections:
         joined = "\n".join(sec["text"])
-        sec["fullText"] = joined
+        # Keep structural references tied to the original model input.
+        sec["fullText"] = "\n".join(sec.pop("published"))
+        pending = sec.pop("pending")
+        if pending:
+            sec["pendingText"] = "\n".join(pending)
         del sec["text"]
         site = f"{sec['ctx']}:{sec['label']}"
         irefs, arefs, erefs = extract_refs(joined, is_rta=is_rta)
@@ -270,6 +310,7 @@ def parse_elaws(slug: str, lean_mod: str, citation: str, title: str, kind: str, 
         "url": url,
         "consolidationPeriod": consolidation_period,
         "sections": sections,
+        **({"supplements": supplements} if supplements else {}),
         "defs": defs,
         "internalRefs": internal_refs,
         "actRefs": act_refs,

@@ -1,4 +1,4 @@
-import { renderAnswer, renderFormLink } from "./answers.js";
+import { renderAnswer, renderFormLink, sectionName, pendingChanges } from "./answers.js";
 import { wireChecks } from "./checks.js";
 
 const id = name => document.getElementById(name);
@@ -150,10 +150,10 @@ function wireLibrary(bundle) {
     filter.add(new Option(doc.title + (doc.kind === "regulation" ? " · " + doc.citation : ""), doc.citation));
   }
   const entries = [
-    ...bundle.sections.map(s => ({
-      group: s.instrument, code: s.label, title: s.headnote || "Section " + s.label,
-      meta: `${titles.get(s.instrument) || s.instrument} · ${s.kind === "rules" ? "Rule" : "Section"} ${s.label}${s.repealed ? " (repealed)" : s.notInForce ? " (not in force)" : ""}`,
-      text: s.text, url: s.url, context: [s.instrument, s.ctx].join(" · "),
+    ...[...bundle.sections, ...(bundle.supplements || [])].map(s => ({
+      group: s.instrument, code: s.label, title: s.headnote || sectionName(s),
+      meta: `${titles.get(s.instrument) || s.instrument} · ${sectionName(s)}`,
+      text: s.text, pendingText: s.pendingText, url: s.url, context: [s.instrument, s.ctx].filter(Boolean).join(" · "),
     })),
     ...bundle.companions.map(d => ({
       group: "GUIDELINES", title: d.title, text: d.excerpt,
@@ -170,7 +170,7 @@ function wireLibrary(bundle) {
     results.insertAdjacentHTML("beforeend", batch.map(item =>
       item.group === "FORMS" ? renderFormLink(item.form) :
       `<details><summary><span>${esc(item.title)}<small>${esc(item.meta)}</small></span></summary>
-        <p class="pre-wrap">${esc(item.text)}</p>
+        <p class="pre-wrap">${esc(item.text)}</p>${pendingChanges(item)}
         <p>${item.context ? esc(item.context) + " · " : ""}${link("Official source", item.url)}</p></details>`
     ).join(""));
     shown += batch.length;
@@ -299,7 +299,7 @@ async function init() {
     id("notice").textContent = "Questions stay in this browser on this copy.";
     id("privacy").insertAdjacentHTML("afterbegin", "<p>This copy runs without question logging or analytics. The policy below applies to the live site.</p>");
   }
-  const response = await fetch("/data/report-bundle.json");
+  const response = await fetch("/data/report-bundle.json?v=2");
   if (!response.ok) throw new Error();
   const bundle = await response.json();
   id("coverage").textContent = `The guide covers ${bundle.sections.length} sections of the Act, eight regulations and the Board’s rules. It includes ${bundle.companions.length} guidelines and practice directions, ${bundle.forms.length} forms and ${bundle.rules.length} rules with quotes checked against e-Laws.`;

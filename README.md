@@ -1,6 +1,6 @@
 # Lean Ontario RTA
 
-A Lean 4 formalization of Ontario’s **Residential Tenancies Act, 2006** (`S.O. 2006, c. 17`), all **8 regulations** under the Act, and the **Landlord and Tenant Board (LTB) Rules of Procedure**, paired with [Toronto RTA](https://toronto-rta.codes/). The site answers common questions in plain language. Visitors can expand sources, check a notice or rent increase, browse the law and search Board decisions.
+A Lean 4 formalization of Ontario’s **Residential Tenancies Act, 2006** (`S.O. 2006, c. 17`), all **8 regulations** under the Act, and the **Landlord and Tenant Board (LTB) Rules of Procedure**, paired with [Toronto RTA](https://toronto-rta.codes/). The site matches common questions to statutory passages and links to Ontario e-Laws. Visitors can open a separate plain-language explanation, check a notice or rent increase, browse the law and search Board decisions.
 
 Inspired by [`richardsondx/lean-canadian-law`](https://github.com/richardsondx/lean-canadian-law) and [`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law). Core Lean 4 (`v4.23.0`) only — no Mathlib.
 

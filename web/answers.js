@@ -19,6 +19,8 @@ const topics = [
     title: "Rent increases", primary: ["N1", "N2"],
     match: /\b(?:rent (?:(?:is |was |being ){0,2}(?:increas\w*|rais\w*|hik\w*)|go(?:es|ing)? up|went up|guideline)|(?:increas\w*|rais\w*|hik\w*|upping) (?:\w+ ){0,3}rent|above (?:the )?guideline|agi)\b/,
     text: "A landlord can usually raise your rent once every 12 months, starting one year after your tenancy begins. They must give at least 90 days’ written notice on the proper form.",
+    lead: q => /\b(how often|12 months|once a year|twice|frequency)\b/.test(q) ? "119"
+      : /\b(above|agi)\b/.test(q) ? "126" : "116(1)",
     sections: "116 119 120 6.1 126", forms: "N1 N2 N10 L5", guides: [14],
     source: ["Ontario’s annual rent increase guideline", "https://www.ontario.ca/page/residential-rent-increases"],
   },
@@ -26,6 +28,7 @@ const topics = [
     title: "Rent control",
     match: /\b(?:rent control\w*|rent cap|(?:built|after|post) 2018|rent exempt\w*)\b/,
     text: "New buildings and additions first used as homes after November 15, 2018 are generally exempt from the rent increase limit. New units in older houses have extra conditions. The date you moved in alone doesn’t decide this.",
+    lead: () => "6.1(2)",
     sections: "6.1 120 116 119", forms: "N2",
     source: ["Ontario’s rent control rules", "https://www.ontario.ca/page/residential-rent-increases"],
   },
@@ -33,18 +36,21 @@ const topics = [
     title: "Showing a rental home",
     match: /\b(?:showings?|show (?:my|the|our) (?:apartment|home|unit|place|house|room)|prospective (?:tenants?|buyers?))\b/,
     text: "To show your home to a buyer, a landlord needs at least 24 hours’ written notice. To show it to prospective tenants after either side gives notice to end the tenancy or both agree to end it, the landlord must first make a reasonable effort to tell you. Both kinds of visits must be between 8 a.m. and 8 p.m.",
+    lead: q => /\b(buyers?|purchasers?)\b/.test(q) ? "27(2)" : "26(3)",
     sections: "26 27", guides: [19],
   },
   {
     title: "When a landlord can enter",
     match: /\b(?:enter(?:s|ed|ing)?(?! (?:into )?(?:a |an |the )?(?:lease|agreement|contract|tenancy))|entry|access (?:my|the) (?:unit|apartment|home)|(?:comes?|coming|came|walk\w*|let themselves) (?:in|into|inside|over)|inspection\w*|showing\w*)\b/,
     text: "For repairs or an inspection, your landlord must give at least 24 hours’ written notice with the reason, date and time. They must come between 8 a.m. and 8 p.m. Emergencies, your permission at the time, agreed cleaning and some showings are exceptions.",
+    lead: q => /\b(without|no notice|emergenc\w*|permission)\b/.test(q) ? "26(1)" : "27(1)",
     sections: "27 26", guides: [19],
   },
   {
     title: "Sharing a kitchen or bathroom",
     match: /\bshar\w*\b.*\b(?:kitchen|bathroom|washroom|bath)\b|\b(?:kitchen|bathroom|washroom|bath)\b.*\b(?:shar\w*|owner|landlord)\b/,
     text: "Ontario’s rental law generally doesn’t apply if you must share a kitchen or bathroom with the owner or certain close relatives who live in the building. Sharing with another tenant alone doesn’t trigger this exception.",
+    lead: () => "5(i)",
     sections: "5 3", forms: "A1",
   },
   {
@@ -58,6 +64,12 @@ const topics = [
     title: "When a landlord or buyer wants to move in", primary: ["N12"],
     match: /\b(?:own use|personal use|(?:landlord|buyer|purchaser|owner|family) (?:wants? to |needs? to |is |will )?(?:mov\w* in|occup\w*|live (?:there|here|in)))\b/,
     text: "An N12 requires at least 60 days’ notice ending on the last day of a rental period or fixed term. Usually the tenant gets one month’s rent or another home they accept. For a landlord’s own use, this payment or offer is optional with at least 120 days’ notice given on or after September 21, 2026. The exception never applies to a buyer’s own use.",
+    lead: q => {
+      const buyer = /\b(buyer|purchaser)\b/.test(q);
+      if (/\b(compensation|compensate|pay|payment|120)\b/.test(q)) return buyer ? "49.1" : "48.1";
+      if (/\b(notice|days)\b/.test(q)) return buyer ? "49(3)" : "48(2)";
+      return buyer ? "49" : "48";
+    },
     sections: "48 48.1 49 49.1", forms: "N12", guides: [12],
     source: ["N12 instructions", "https://tribunalsontario.ca/documents/ltb/Notices%20of%20Termination%20%26%20Instructions/N12_Instructions.html"],
   },
@@ -65,6 +77,7 @@ const topics = [
     title: "Notice for major renovations or demolition", primary: ["N13"],
     match: /\b(?:renoviction\w*|demoli\w*|extensive repairs|vacant possession|n13)\b/,
     text: "An N13 requires at least 120 days’ notice ending on the last day of a rental period or fixed term. Compensation depends on the work and the number of units. For repairs or renovations, tell your landlord in writing before you leave if you want to move back.",
+    lead: q => /\b(move back|return)\b/.test(q) ? "53" : "50(2)",
     sections: "50 52 53 54", forms: "N13", guides: [12],
   },
   {
@@ -84,7 +97,7 @@ const topics = [
     title: "Illegal activity or false income information",
     match: /\bn6\b/,
     text: "An N6 usually requires at least 20 days’ notice. Some drug offences allow 10 days. A previous N5 can also change the deadline.",
-    sections: "60 61 68", forms: "N6", guides: [9],
+    sections: "61 60 68", forms: "N6", guides: [9],
   },
   {
     title: "Notice for serious problems",
@@ -102,6 +115,7 @@ const topics = [
     title: "Asking the Board to review an order",
     match: /^(?=.*\b(?:review|reviewing|reconsider\w*)\b)(?=.*\b(?:ltb|board|order|decision|ruling|deadline)\b)|^review *$/,
     text: "For orders issued on or after July 1, 2026, request a review within 15 days of the issue date. If you’re late, you can ask for an extension. The Landlord and Tenant Board only considers specific reasons, such as a serious error.",
+    lead: () => "209(3-4)",
     sections: "209 178/26:1", guides: [8],
     source: ["Request a review", "https://tribunalsontario.ca/documents/ltb/Other%20Forms/Request_to_Review_an_Order_Instructions.html"],
   },
@@ -109,12 +123,14 @@ const topics = [
     title: "Getting a standard lease", primary: ["2229E"],
     match: /\b(?:standard (?:form of )?lease|lease form|copy of (?:my |the )?lease)\b/,
     text: "If you’re entitled to a standard lease, you can request it in writing. If your landlord hasn’t provided it after 21 days, you can withhold up to one month’s rent. You owe that money if they comply within 30 days of the first withheld payment.",
+    lead: q => /\b(withhold\w*|hold back|stop paying)\b/.test(q) ? "12.1(5-7)" : "12.1",
     sections: "12.1 9/18:1 9/18:2", forms: "2229E",
   },
   {
     title: "Rent and damage deposits",
     match: /\b(?:(?:rent|damage|security|pet) deposits?|last month s rent)\b/,
     text: "A landlord can ask for a deposit for the last rental period. The limit is one rental period or one month, whichever is less. They can’t charge a separate damage deposit or use your rent deposit to pay for repairs.",
+    lead: q => /\b(last month|rent deposit)\b/.test(q) ? "106(1-2)" : "105",
     sections: "105 106",
   },
   {
@@ -135,6 +151,7 @@ const topics = [
     title: "Subletting your home",
     match: /\b(?:sublet\w*|subleas\w*|subtenants?)\b/,
     text: "Most tenants can sublet with their landlord’s permission. The landlord needs a good reason to reject a proposed subtenant. You remain responsible for the rent while you’re away.",
+    lead: () => "97(1-2)",
     sections: "97 98", forms: "A2",
   },
   {
@@ -148,6 +165,7 @@ const topics = [
     title: "Repairs and maintenance", primary: ["T6"],
     match: /\b(?:repairs?|maintenance|damage|fix(?:es|ing|ed)?|pests?|mou?ld|leak\w*|bed ?bugs?|cockroaches|broken)\b/,
     text: "Your landlord pays for normal wear and tear and must keep the home safe. You may have to pay if you, someone you live with or a guest caused damage on purpose or through carelessness.",
+    lead: q => /\bdamage\b/.test(q) ? "34" : "20",
     sections: "20 34", forms: "T6", guides: [5],
   },
   {
@@ -158,15 +176,18 @@ const topics = [
   },
   {
     title: "Pets in a rental home",
-    match: /\b(?:pets?|dogs?|cats?|animals?)\b/,
-    text: "Ontario’s rental law makes a no-pets clause in a lease unenforceable. Condo rules can restrict pets. Serious allergies, safety risks or substantial disruption can also affect whether a pet can stay.",
+    match: /\b(?:pets?|dogs?|pupp(?:y|ies)|cats?|kittens?|animals?)\b/,
+    text: "A landlord can’t enforce a no-pets clause in a lease covered by this Act. In an eviction case, the Board can consider serious allergies, substantial interference or danger under section 76. Condos may have separate pet rules.",
+    lead: q => /\b(evict\w*|kick\w*|allerg\w*|danger\w*|bark\w*|bite\w*|bit|safety|noise|aggressive|attack\w*|disrupt\w*)\b/.test(q) ? "76" : "14",
     sections: "14 76",
+    extraSource: ["Condo rules about pets", "https://www.condoauthorityontario.ca/issues-and-solutions/pets-and-animals/step-2-legal-considerations/"],
     source: ["Ontario’s guide to the standard lease", "https://files.ontario.ca/mmah-guide-to-standard-lease-for-rental-housing-en-2021-03-30.pdf#page=17"],
   },
   {
     title: "What an eviction notice means",
     match: /\b(?:evict\w*|kick(?:ed|ing)? (?:me |us |(?:my |a )?tenant )?out|forced? (?:me |us )?to (?:leave|move))\b/,
     text: "A landlord’s notice alone can’t force you out. For a tenancy covered by Ontario’s rental law, the landlord needs an eviction order from the Landlord and Tenant Board. Only the Sheriff can enforce it.",
+    lead: () => "39",
     sections: "37 39 69 85", guides: [7, 10],
     source: ["How a landlord can end a tenancy", "https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Landlord%20Can%20End%20a%20Tenancy%20%28EN%29.html"],
   },
@@ -174,6 +195,7 @@ const topics = [
     title: "Ending a lease early", primary: ["N11"],
     match: /\b(?:(?:leave|move out|end (?:my |the |a )?(?:lease|tenancy)) early|break(?:ing)? (?:my |the |a )?lease|(?:get out of|cancel) (?:my |a )?lease)\b/,
     text: "You can ask your landlord to agree in writing to an earlier end date using form N11. If they don’t agree, you may have other options, such as asking to transfer the lease to another tenant. Moving out on its own may leave you owing rent.",
+    lead: () => "37(2-3)",
     sections: "37 95 96", forms: "N11 N9",
     source: ["The Board’s guide to ending a tenancy early", "https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Tenant%20Can%20End%20their%20Tenancy%20%28EN%29.html"],
   },
@@ -181,6 +203,8 @@ const topics = [
     title: "Giving notice to move out", primary: ["N9"],
     match: /\b(?:i|we|tenant|notice to)\b.*\b(?:mov(?:e|ing) out|end (?:my|the|a) (?:lease|tenancy)|give (?:my |the )?landlord notice)\b|\bnotice (?:do|should|must) (?:i|we) (?:have to |need to )?give (?:my |our |the )?landlord\b/,
     text: "If you rent month to month, you usually give at least 60 days’ notice ending on the last day of a rental month. Daily and weekly tenants usually need 28 days. For a fixed lease, the usual end date is the last day of the term.",
+    lead: q => /\b(week\w*|daily)\b/.test(q) ? "44(1)"
+      : /\b(fixed|year\w*)\b/.test(q) ? "44(3-4)" : "44(2)",
     sections: "44 47", forms: "N9",
   },
 ];
@@ -208,13 +232,62 @@ function details(title, items) {
   return items.length ? `<details><summary>${escape(title)}</summary>${items.join("")}</details>` : "";
 }
 
+export function sectionName(s) {
+  if (s.label === "Schedule") return s.label;
+  const status = s.notInForce ? " (not in force)" : !s.repealed ? ""
+    : /\bOmitted\b/i.test(s.text) ? " (omitted)" : /\bRevoked\b/i.test(s.text) ? " (revoked)" : " (repealed)";
+  const number = s.text.match(/^(\d+)-(\d+) Omitted/) || s.text.match(/^(\d+)\., (\d+)\. Revoked/);
+  const label = number && number[1] !== number[2] ? number.slice(1).join("–") : s.label;
+  return (s.kind === "rules" ? "Rule " : "Section ") + label + status;
+}
+
+export function pendingChanges(s) {
+  return s.pendingText ? details("Changes not yet in force", [
+    `<p class="pre-wrap">${escape(s.pendingText)}</p>`,
+  ]) : "";
+}
+
+function sectionTitle(s) {
+  const prefix = s.kind === "statute" ? "" : s.instrument + " · ";
+  return prefix + sectionName(s) + (s.headnote ? " — " + s.headnote : "");
+}
+
+function sourceLink(s) {
+  const name = s.kind === "statute" ? "Residential Tenancies Act, 2006" : s.instrument;
+  return `<p class="source-link">${link(name + " · " + sectionName(s), s.url)}</p>`;
+}
+
+function quote(text) {
+  return `<blockquote class="law-text">${escape(text)}</blockquote>`;
+}
+
 function sectionRow(s) {
-  const status = s.repealed ? " (repealed)" : s.notInForce ? " (not in force)" : "";
-  const label = s.kind === "rules" ? "Rule" : "Section";
-  const name = s.kind === "statute" ? "Residential Tenancies Act" : s.instrument;
-  return details(`${name} · ${label} ${s.label}${status}${s.headnote ? " — " + s.headnote : ""}`, [
-    `<p class="pre-wrap">${escape(s.text)}</p><p>${link("Official source", s.url)}</p>`,
-  ]);
+  return details(sectionTitle(s), [quote(s.text), sourceLink(s), pendingChanges(s)]);
+}
+
+// Show only complete subsections. If the requested passage can't be located,
+// keep the whole section on screen rather than guessing at a boundary.
+function passage(s, sub, topic) {
+  if (s.kind !== "statute" || s.notInForce || s.repealed) return s.text;
+  if (s.label === "5" && sub === "i") {
+    const lines = s.text.split("\n");
+    const kitchen = lines.find(line => line.startsWith("(i) living accommodation whose occupant"));
+    return kitchen ? [lines[0], "[…]", kitchen].join("\n") : s.text;
+  }
+  if (!sub && (!topic || s.text.length < 800 || ["48.1", "76"].includes(s.label))) return s.text;
+  const parts = s.text.split(/\n(?=\(\d+(?:\.\d+)*\) )/);
+  const [start, end = start] = (sub || "1").split("-");
+  const index = number => parts.findIndex((line, i) =>
+    (i ? line : line.slice(s.label.length).trimStart()).startsWith("(" + number + ")"));
+  const first = index(start), last = index(end);
+  return first >= 0 && last >= first ? parts.slice(first, last + 1).join("\n") : s.text;
+}
+
+function leadPassage(s, sub, topic) {
+  const text = passage(s, sub, topic);
+  const heading = topic ? "" : `<h4>${escape(sectionTitle(s))}</h4>`;
+  const more = text === s.text ? "" : details("Read all of section " + s.label, [quote(s.text)]);
+  return heading + sourceLink(s) + quote(text) + more + pendingChanges(s);
 }
 
 function ruleRow(r) {
@@ -261,8 +334,9 @@ export function renderAnswer(bundle, question) {
   const query = raw.replace(/\b([nlt])[- ](\d+)\b/g, "$1$2").replace(/[^a-z0-9]+/g, " ");
   const codes = [...new Set(query.toUpperCase().match(/\b(?:[NALT]\d+|2229E)\b/g))];
   const reg = raw.match(/\b\d{1,3}\/\d{2}\b/)?.[0];
-  const citation = raw.match(/(?:\b(section|(?<![’\x27])s\.?|rule|rta)|§)\s*(\d+(?:\.\d+)?)\b(?!\/)/);
-  const label = citation?.[2] || raw.match(/^\d+(?:\.\d+)?$/)?.[0] || "";
+  const citation = raw.match(/(?:\b(section|subsection|(?<![’\x27])s\.?|rule|rta)|§)\s*(\d+(?:\.\d+)*)\b(?!\/)(?:\s*\(([\da-z.]+)\))?/)
+    || raw.match(/^(\s*)(\d+(?:\.\d+)*)(?:\s*\(([\da-z.]+)\))?$/);
+  const label = citation?.[2] || "";
   const key = reg ? reg + ":" + label : (citation?.[1] === "rule" ? "rule:" : "") + label;
   const direct = !!reg || !!label;
   let topic;
@@ -275,19 +349,26 @@ export function renderAnswer(bundle, question) {
       topic = topics.find(t => t.primary?.includes(codes[0]));
     }
   }
+  const collection = [...bundle.sections, ...(bundle.supplements || [])];
+  const lead = topic?.lead?.(query);
+  const sub = citation?.[3] || lead?.match(/\((.+)\)/)?.[1];
   let sections, rules, forms, guides;
   if (topic || direct || codes.length) {
     const keys = topic ? topic.sections.split(" ") : direct ? [key] : [];
-    sections = reg && !label ? bundle.sections.filter(s => sectionKey(s).startsWith(key))
-      : keys.flatMap(k => bundle.sections.filter(s => sectionKey(s) === k));
+    if (lead) {
+      const first = lead.split("(")[0];
+      keys.sort((a, b) => Number(b === first) - Number(a === first));
+    }
+    sections = reg && !label ? collection.filter(s => sectionKey(s).startsWith(key))
+      : keys.flatMap(k => collection.filter(s => sectionKey(s) === k));
     rules = bundle.rules.filter(r => codes.includes(r.formCode) || sections.some(s =>
-      r.instrument === s.instrument && r.provision.replace(/\([^)]*\)/g, "").match(/\d+(?:\.\d+)?/g)?.includes(s.label)));
+      r.instrument === s.instrument && r.provision.replace(/\([^)]*\)/g, "").match(/\d+(?:\.\d+)*/g)?.includes(s.label)));
     const formCodes = [...new Set([...codes, ...(topic?.forms?.split(" ") || []), ...rules.map(r => r.formCode)])];
     forms = formCodes.map(code => bundle.forms.find(f => f.code === code)).filter(Boolean);
     guides = bundle.companions.filter(d => topic?.guides?.includes(Number(d.title.match(/Guideline (\d+)$/)?.[1])));
   } else {
     const words = [...new Set(terms(raw))].slice(0, 16);
-    sections = ranked(bundle.sections, words, s => s.headnote, s => s.text, 6);
+    sections = ranked(collection.filter(s => !s.repealed && !s.notInForce), words, s => s.headnote, s => s.text, 6);
     rules = ranked(bundle.rules, words, r => r.summary, r => r.conditions.join(" ") + " " + r.verbatimQuote, 3);
     forms = ranked(bundle.forms, words, f => f.name, () => "", 3);
     guides = ranked(bundle.companions, words, d => d.title, d => d.excerpt, 2);
@@ -297,10 +378,10 @@ export function renderAnswer(bundle, question) {
   let body = "Try a topic like rent increases, a form like N4 or a section like 48.1.";
   if (topic) {
     title = topic.title;
-    body = topic.text;
+    body = "";
   } else if (direct && sections.length) {
     title = bundle.summary.instruments.find(i => i.slug === sections[0].slug)?.title || sections[0].instrument;
-    body = label ? sections[0].headnote : sections[0].instrument;
+    body = "";
   } else if (codes.length && forms.length) {
     title = forms[0].name;
     body = "";
@@ -308,14 +389,20 @@ export function renderAnswer(bundle, question) {
     title = "Related sources";
     body = "Choose a source below to check whether it covers your situation.";
   }
-  const sources = sections.map(sectionRow);
-  if (topic?.source) sources.unshift(`<p>${link(...topic.source)}</p>`);
+  const primary = (topic || (direct && label)) && sections[0];
+  const sources = sections.slice(primary ? 1 : 0).map(sectionRow);
+  const explanation = topic ? details("In plain language", [
+    `<p>${escape(topic.text)}</p>`,
+    ...[topic.source, topic.extraSource].filter(Boolean).map(source => `<p>${link(...source)}</p>`),
+  ]) : "";
   const formLinks = forms.map(renderFormLink);
   if (forms.some(f => f.code !== "2229E")) formLinks.unshift(`<p>${link("Current Board forms and instructions", "https://tribunalsontario.ca/ltb/forms-filing-and-fees/")}</p>`);
   return `<div class="answer-box">
     <h3>${escape(title)}</h3>
     ${body ? `<p>${escape(body)}</p>` : ""}
-    ${direct && label ? sources.join("") : details("Read the law", sources)}
+    ${primary ? leadPassage(primary, sub, !!topic) : ""}
+    ${explanation}
+    ${sources.join("")}
     ${details("Forms and instructions", formLinks)}
     ${details("Board guidelines", guides.map(d => details(d.title, [`<p class="pre-wrap">${escape(d.excerpt)}</p>`])))}
     ${details("Rule summaries and conditions", rules.map(ruleRow))}

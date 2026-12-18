@@ -90,20 +90,25 @@ def main() -> None:
 
     # Compact sections list for instant zero-API-call client-side search & Q&A
     sections_flat = []
+    supplements = []
     for inst in instruments:
-        for s in inst["sections"]:
-            sections_flat.append({
+        for s in inst["sections"] + inst.get("supplements", []):
+            target = sections_flat if "ctx" in s else supplements
+            target.append({
                 "instrument": inst["citation"],
                 "slug": inst["slug"],
                 "kind": inst["kind"],
-                "url": inst["url"],
-                "ctx": s["ctx"],
+                "url": inst["url"] + ("#" + s["anchor"] if s.get("anchor") else ""),
+                "ctx": s.get("ctx", ""),
                 "label": s["label"],
                 "headnote": s["headnote"],
-                "repealed": s["repealed"],
-                "notInForce": s["notInForce"],
-                "subCount": len(s["subs"]),
+                "repealed": s.get("repealed", False) or bool(re.match(
+                    r"^\d+(?:-\d+|\., \d+\.) (?:Omitted|Revoked)\b", s["fullText"]
+                )),
+                "notInForce": s.get("notInForce", False),
+                "subCount": len(s.get("subs", [])),
                 "text": s["fullText"],
+                **({"pendingText": s["pendingText"]} if "pendingText" in s else {}),
             })
 
     # Compact companion summaries (guidelines & practice directions)
@@ -129,6 +134,7 @@ def main() -> None:
         "forms": forms,
         "companions": companions_compact,
         "sections": sections_flat,
+        "supplements": supplements,
     }
 
     out_json = json.dumps(bundle, separators=(",", ":"))
