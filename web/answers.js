@@ -141,11 +141,11 @@ const topics = [
     source: ["The Board’s guide to tenant rights", "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/06%20-%20Tenants%20Rights.html"],
   },
   {
-    title: "Heat in Toronto rentals",
+    title: "Minimum heat in rental homes",
     match: /\b(?:heat|heating|temperature|too cold)\b/,
-    text: "In Toronto, if the landlord normally pays for heat, they must keep the home at least 21°C from October 1 to May 15. Other municipalities may have different rules.",
-    sections: "20 21 517/06:15",
-    source: ["Toronto’s heating bylaw", "https://www.toronto.ca/legdocs/municode/1184_497.pdf"],
+    text: "When your landlord supplies heat, Ontario generally requires at least 20°C from September 1 to June 15. If you control the heat, the main heating system must be able to reach 20°C. Local rules can be stricter. Toronto requires 21°C from October 1 to May 15 when the landlord normally pays for heat.",
+    sections: "516/06:4 21 20 517/06:15 224",
+    source: ["Toronto’s heating bylaw", "https://www.toronto.ca/legdocs/municode/1184_497.pdf#page=2"],
   },
   {
     title: "Subletting your home",

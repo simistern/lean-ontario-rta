@@ -27,7 +27,7 @@ test("common questions show the law first and keep the short explanation separat
     ["Can I sublet?", /permission/, "97"],
     ["Can my landlord charge a damage deposit?", /can’t charge/, "105"],
     ["Can I be evicted?", /Only the Sheriff/, "85"],
-    ["How much heat must my landlord provide?", /Toronto.*21°C/, "15"],
+    ["How much heat must my landlord provide?", /Ontario.*20°C.*September 1 to June 15/, "15"],
   ]) {
     const result = html(q);
     assert.match(plain(q), answer, q);
@@ -36,6 +36,16 @@ test("common questions show the law first and keep the short explanation separat
     assert.ok(result.includes(`Section ${law} `), q);
     assert.match(result, /<details><summary>In plain language<\/summary>/);
   }
+});
+
+test("heating answers show the Ontario rule first and label Toronto’s local requirement", () => {
+  const q = "What temperature must my apartment be in Ontario?";
+  const section = data.sections.find(s => s.slug === "060516" && s.label === "4");
+  assert.ok(lead(q).includes(section.text));
+  assert.ok(lead(q).includes(section.url));
+  assert.doesNotMatch(lead(q), /Toronto|21°C/);
+  assert.match(plain(q), /control the heat.*20°C.*Toronto requires 21°C from October 1 to May 15/);
+  assert.match(html(q), /toronto\.ca\/legdocs\/municode\/1184_497\.pdf/);
 });
 
 test("form matches respect boundaries and exceptions", () => {

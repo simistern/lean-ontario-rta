@@ -11,8 +11,8 @@ async function send(body, headers = {}, method = "POST") {
   const req = {
     body, method,
     headers: {
-      host: "toronto-rta.codes",
-      origin: "https://toronto-rta.codes",
+      host: "ontario-rta.codes",
+      origin: "https://ontario-rta.codes",
       "content-type": "application/json",
       ...headers,
     },
@@ -34,7 +34,7 @@ test("rejects reads, cross-origin writes and oversized or invalid input before q
   const read = await send(null, {}, "GET");
   assert.equal(read.code, 405);
   assert.equal(read.headers.Allow, "POST");
-  for (const origin of [undefined, "null", "https://example.org", "http://toronto-rta.codes"]) {
+  for (const origin of [undefined, "null", "https://example.org", "http://ontario-rta.codes"]) {
     assert.equal((await send(payload, { origin })).code, 403);
   }
   assert.equal((await send(payload, { "content-type": "text/plain" })).code, 415);

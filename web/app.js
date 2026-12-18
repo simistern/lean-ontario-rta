@@ -17,7 +17,7 @@ function navigate() {
     if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title = (page === "ask" ? "Ontario rental questions" : id(page).querySelector("h1").textContent) + " · Toronto RTA";
+  document.title = (page === "ask" ? "Rental questions" : id(page).querySelector("h1").textContent) + " · Ontario RTA";
   id("more").open = false;
   if (page === "ask" && id("qa-input").value) resizeQuestion();
   window.scrollTo(0, 0);
