@@ -1,0 +1,36 @@
+/* SF Pro Rounded weights used by rainbow.me. */
+@font-face {
+  font-family: "SF Pro Rounded";
+  src: url("/fonts/sf-pro-rounded-medium.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro Rounded";
+  src: url("/fonts/sf-pro-rounded-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro Rounded";
+  src: url("/fonts/sf-pro-rounded-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro Rounded";
+  src: url("/fonts/sf-pro-rounded-heavy.woff2") format("woff2");
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "SF Pro Rounded", ui-rounded, system-ui, -apple-system, sans-serif;
+}

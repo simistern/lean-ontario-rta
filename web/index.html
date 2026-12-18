@@ -1,260 +1,133 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-CA">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lean Ontario RTA — Formalized Residential Tenancies Act</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toronto RTA · Ontario rental questions</title>
+  <meta name="description" content="Ask about renting in Ontario. Check a notice, find a form or read the Residential Tenancies Act.">
+  <link rel="icon" href="/home.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/sf-pro-rounded-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/rounded.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header>
-    <div class="header-top">
-      <div>
-        <h1>Lean Ontario RTA</h1>
-        <p class="subtitle">
-          Ontario’s Residential Tenancies Act, 2006 (S.O. 2006, c. 17), all 8 regulations, and LTB Rules/Guidelines formalized in Lean 4.
-        </p>
-      </div>
-      <div class="badges" id="header-badges">
-        <span class="badge ok">Lean 4.23.0 Kernel-Verified</span>
-        <span class="badge accent">Zero-API-Call Local Q&amp;A</span>
-        <span class="badge">e-Laws Currency: Nov 27, 2026</span>
-      </div>
+    <div class="masthead">
+      <a class="brand" href="#ask"><img src="/home.svg" width="34" height="34" alt="">Toronto RTA</a>
+      <nav aria-label="Main">
+        <a href="#ask" aria-current="page">Ask</a>
+        <a href="#checks">Quick checks</a>
+        <a href="#laws">Laws &amp; forms</a>
+        <details id="more">
+          <summary>More</summary>
+          <div class="menu">
+            <a href="#decisions">Board decisions</a>
+            <a href="#about">How it works</a>
+            <a href="#privacy">Privacy</a>
+          </div>
+        </details>
+      </nav>
     </div>
-    <nav class="tabs" id="nav-tabs">
-      <button class="active" data-tab="qa">Ask the Report (Offline)</button>
-      <button data-tab="checks">Scenario Checks</button>
-      <button data-tab="proofs">Lean Proofs &amp; Faults</button>
-      <button data-tab="corpus">Statutes, Regs &amp; LTB Docs</button>
-      <button data-tab="caselaw">Case Law (Open Data / CanLII)</button>
-    </nav>
   </header>
-
   <main>
-    <!-- TAB 1: Zero-API Q&A -->
-    <section id="tab-qa" class="panel active">
-      <div class="card">
-        <h2>Ask a question — answered directly from the verified report (zero API calls)</h2>
-        <p class="muted">
-          Searches 27 Lean-verified operational rules (with 100% e-Laws verbatim quote checks), 725 statutory/regulation/LTB-rule sections, 29 LTB guidelines/practice directions, and 36 forms entirely in your browser.
-        </p>
-        <div class="search-row">
-          <input id="qa-input" type="text" placeholder="e.g. How many days notice for N4? Does 120 days waive N12 compensation? What is the LTB review deadline?" />
-          <button class="primary" id="qa-btn">Ask</button>
+    <noscript>Turn on JavaScript to search the rental laws.</noscript>
+    <div id="load-error" hidden role="alert">The rental documents didn’t load. <a href="">Reload the page</a></div>
+    <section id="ask" class="panel" aria-labelledby="ask-title">
+      <img class="street" src="/street.svg" width="408" height="134" alt="">
+      <h1 id="ask-title">Ask about renting in Ontario</h1>
+      <form id="qa-form" autocomplete="off">
+        <div class="question">
+          <label class="sr-only" for="qa-input">Your rental question</label>
+          <textarea id="qa-input" rows="1" placeholder="Type your question here…" maxlength="2000" enterkeyhint="send" aria-describedby="notice" required></textarea>
+          <button class="primary" id="qa-btn" disabled>Ask <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
         </div>
-        <div class="chips" id="qa-chips">
-          <span class="chip">How many days notice for an N4?</span>
-          <span class="chip">Does 120 days notice waive N12 compensation?</span>
-          <span class="chip">Is a post-2018 unit exempt from rent control?</span>
-          <span class="chip">How many days to request an LTB review?</span>
-          <span class="chip">What if I share a kitchen with my landlord?</span>
-          <span class="chip">Landlord right of entry 24 hours notice</span>
-          <span class="chip">N13 demolition repairs 120 days compensation</span>
-          <span class="chip">Standard Form of Lease 2229E withhold rent</span>
-        </div>
-        <div id="qa-output"></div>
+        <p id="notice" class="fine"><a href="#privacy">We save submitted questions.</a> Leave out personal details.</p>
+      </form>
+      <div id="qa-output" tabindex="-1"></div>
+      <button type="button" id="reset" class="text-button" hidden>Ask another question</button>
+      <div id="examples" hidden>
+        <h2>Common questions</h2>
+        <div id="suggestions"></div>
+        <details id="more-examples"><summary>More questions</summary><div id="extra"></div></details>
       </div>
     </section>
-
-    <!-- TAB 2: Scenario Checks -->
-    <section id="tab-checks" class="panel">
-      <div class="card">
-        <h2>1. Notice of Termination Validator (<code>Rules.Operational.checkNotice</code>)</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>Notice Type</label>
-            <select id="chk-notice-kind">
-              <option value="n4NonPayment">N4 — Non-payment of rent (s. 59; O. Reg. 308/26)</option>
-              <option value="n5First">N5 — Damage / Interference, 1st notice (ss. 62, 64)</option>
-              <option value="n5SecondWithin6Mo">N5 — 2nd notice within 6 months (s. 68)</option>
-              <option value="n6IllegalAct">N6 — Illegal act (s. 61)</option>
-              <option value="n7ImpairedSafety">N7 — Wilful damage / serious safety (ss. 63, 66)</option>
-              <option value="n8EndOfTerm">N8 — Persistent late payment / end of term (s. 58)</option>
-              <option value="n12PersonalUse">N12 — Landlord / purchaser personal use (ss. 48, 48.1)</option>
-              <option value="n13DemolitionRepair">N13 — Demolition / conversion / extensive repairs (s. 50)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Notice Days Given</label>
-            <input id="chk-notice-days" type="number" value="60" min="0" />
-          </div>
-          <div class="field">
-            <label>Compensation Offered (months of rent)</label>
-            <input id="chk-notice-comp" type="number" value="1" min="0" />
-          </div>
-        </div>
-        <div class="checkbox-row">
-          <input id="chk-notice-end" type="checkbox" checked />
-          <label for="chk-notice-end">Termination date is the last day of a rental period or fixed term</label>
-        </div>
-        <div class="checkbox-row">
-          <input id="chk-notice-5units" type="checkbox" />
-          <label for="chk-notice-5units">Residential complex has 5 or more units (affects N13 compensation)</label>
-        </div>
-        <div class="checkbox-row">
-          <input id="chk-notice-n6serious" type="checkbox" />
-          <label for="chk-notice-n6serious">N6 serious drug production/trafficking (10-day notice)</label>
-        </div>
-        <div style="margin-top:12px;">
-          <button class="primary" id="btn-check-notice">Run Lean Rule Check</button>
-        </div>
-        <div id="out-check-notice"></div>
-      </div>
-
-      <div class="card">
-        <h2>2. Rent Increase Validator (<code>Rules.Operational.checkRentIncrease</code>)</h2>
-        <div class="form-grid">
-          <div class="field"><label>Written Notice Days Given</label><input id="chk-ri-days" type="number" value="90" min="0" /></div>
-          <div class="field"><label>Months Since Last Increase / Start</label><input id="chk-ri-months" type="number" value="12" min="0" /></div>
-          <div class="field"><label>Proposed Increase (%)</label><input id="chk-ri-pct" type="number" value="2.1" step="0.1" min="0" /></div>
-          <div class="field"><label>Annual Guideline (%)</label><input id="chk-ri-guide" type="number" value="2.1" step="0.1" min="0" /></div>
-        </div>
-        <div class="checkbox-row"><input id="chk-ri-exempt" type="checkbox" /><label for="chk-ri-exempt">Unit first occupied for residential purposes after Nov 15, 2018 (RTA s. 6.1)</label></div>
-        <div class="checkbox-row"><input id="chk-ri-agi" type="checkbox" /><label for="chk-ri-agi">Landlord has LTB Above Guideline Increase (AGI) order (s. 126)</label></div>
-        <div class="checkbox-row"><input id="chk-ri-form" type="checkbox" checked /><label for="chk-ri-form">Used Board-approved form (N1 or N2)</label></div>
-        <div style="margin-top:12px;"><button class="primary" id="btn-check-ri">Run Lean Rule Check</button></div>
-        <div id="out-check-ri"></div>
-      </div>
-
-      <div class="card">
-        <h2>3. RTA Coverage, Entry &amp; LTB Review Request Checks</h2>
-        <div class="form-grid">
-          <div>
-            <h3>Act Coverage (ss. 3, 5, 6.1)</h3>
-            <div class="checkbox-row"><input id="cov-kitchen" type="checkbox" /><label for="cov-kitchen">Shares kitchen/bath with owner or immediate family (s. 5(i))</label></div>
-            <div class="checkbox-row"><input id="cov-seasonal" type="checkbox" /><label for="cov-seasonal">Seasonal / vacation accommodation (s. 5(a))</label></div>
-            <div class="checkbox-row"><input id="cov-post2018" type="checkbox" /><label for="cov-post2018">First occupied after Nov 15, 2018 (s. 6.1)</label></div>
-            <div style="margin-top:10px;"><button class="secondary" id="btn-check-cov">Check Coverage</button></div>
-            <div id="out-check-cov"></div>
-          </div>
-          <div>
-            <h3>LTB Order Review Request (s. 209(3) + O. Reg. 178/26)</h3>
-            <div class="field"><label>Days since LTB order issued</label><input id="rev-days" type="number" value="10" min="0" /></div>
-            <div class="field" style="margin-top:8px;">
-              <label>Ground for Review</label>
-              <select id="rev-ground">
-                <option value="unableToParticipate">Not reasonably able to participate (O. Reg. 178/26 s. 1(2))</option>
-                <option value="seriousError">Serious error in decision/order (s. 1(3))</option>
-                <option value="newEvidence">Qualifying new evidence</option>
-                <option value="mereDisagreement">Mere disagreement with outcome</option>
-              </select>
-            </div>
-            <div style="margin-top:10px;"><button class="secondary" id="btn-check-rev">Check Review Eligibility</button></div>
-            <div id="out-check-rev"></div>
-          </div>
-        </div>
-      </div>
+    <section class="panel" id="checks" hidden>
+      <h1>Quick checks</h1>
+      <div id="tab-checks"></div>
     </section>
-
-    <!-- TAB 3: Lean Proofs & Faults -->
-    <section id="tab-proofs" class="panel">
-      <div class="stats-grid" id="proof-stats"></div>
-      <div class="card">
-        <h2>Kernel-Checked Instruments (<code>lake build OnRta Gen Rules</code>)</h2>
-        <div style="overflow-x:auto;">
+    <section class="panel" id="laws" hidden>
+      <h1>Laws &amp; forms</h1>
+      <div class="form-grid">
+        <div class="field">
+          <label for="corpus-filter">Collection</label>
+          <select id="corpus-filter">
+            <option value="ALL">All collections</option>
+            <option value="FORMS">Forms and instructions</option>
+            <option value="GUIDELINES">Guidelines and practice directions</option>
+          </select>
+        </div>
+        <div class="field"><label for="corpus-search">Search</label><input id="corpus-search" type="search" placeholder="Topic, form or section number"></div>
+      </div>
+      <p id="count" class="muted" role="status"></p>
+      <div id="corpus-results"></div>
+      <button class="secondary" type="button" id="show-more" hidden>Show more</button>
+    </section>
+    <section class="panel" id="decisions" hidden>
+      <h1>Board decisions</h1>
+      <p>Search <a href="https://data.ontario.ca/dataset/ltb-order-catalogue" rel="noopener" target="_blank">Ontario’s catalogue</a> of final Landlord and Tenant Board orders.</p>
+      <form id="orders" class="search-row">
+        <label class="sr-only" for="od-query">City, form or keyword</label>
+        <input id="od-query" type="search" placeholder="City, form or keyword">
+        <button class="primary" id="od-btn">Search</button>
+      </form>
+      <div id="od-results" role="status"></div>
+      <details class="advanced"><summary>Search CanLII decisions</summary>
+        <p>Search recent Board decisions with a <a href="https://github.com/canlii/API_documentation/blob/master/EN.md" rel="noopener" target="_blank">CanLII API key</a>.</p>
+        <form id="canlii" autocomplete="off">
+          <div class="field"><label for="key-canlii">CanLII API key</label><input id="key-canlii" type="password" required></div>
+          <div class="search-row"><label class="sr-only" for="canlii-q">Search recent decisions</label><input id="canlii-q" type="search" placeholder="Keyword or form number"><button class="primary" id="canlii-btn">Search</button></div>
+        </form>
+        <div id="canlii-results" role="status"></div>
+      </details>
+      <details class="advanced"><summary>Read a full decision</summary>
+        <p>Use a <a href="https://firecrawl.dev" rel="noopener" target="_blank">Firecrawl API key</a> to open a link from CanLII or Tribunals Ontario.</p>
+        <form id="full-text" autocomplete="off">
+          <div class="field"><label for="key-firecrawl">Firecrawl API key</label><input id="key-firecrawl" type="password" required></div>
+          <div class="search-row"><label class="sr-only" for="fc-url">Decision link</label><input id="fc-url" type="url" placeholder="Paste a decision link" required><button class="primary" id="fc-btn">Read</button></div>
+        </form>
+        <div id="fc-results" role="status"></div>
+      </details>
+    </section>
+    <section class="panel" id="about" hidden>
+      <h1>How it works</h1>
+      <p>Toronto RTA is an independent guide to Ontario’s Residential Tenancies Act. It searches the law, regulations and Landlord and Tenant Board materials in your browser.</p>
+      <p>Common questions have short explanations. For other questions, you’ll see related passages to read. The law in this guide is current to November 27, 2026.</p>
+      <p>Check the latest text on <a href="https://www.ontario.ca/laws/statute/06r17">Ontario e-Laws</a> or visit the <a href="https://tribunalsontario.ca/ltb/">Landlord and Tenant Board</a>.</p>
+      <details><summary>What’s included</summary>
+        <p id="coverage"></p>
+        <a href="#laws">Browse laws and forms</a>
+      </details>
+      <details><summary>How the rules were checked</summary>
+        <p>The <a href="https://github.com/simistern/lean-ontario-rta">source project</a> uses Lean 4.23.0 to check references and selected rules. These checks cover the model. They can’t decide a case or verify every explanation.</p>
+        <div id="proof-stats"></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Checks by document">
           <table id="inst-table">
-            <thead>
-              <tr>
-                <th>Citation</th>
-                <th>Title</th>
-                <th>Sections (Live)</th>
-                <th>Subdivisions</th>
-                <th>Defs</th>
-                <th>Refs Checked</th>
-                <th>Internal Faults</th>
-                <th>Act-Ref Faults</th>
-                <th>Repealed Refs</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Citation</th><th>Document</th><th>Sections (live)</th><th>Subdivisions</th><th>Definitions</th><th>References checked</th><th>Internal errors</th><th>Act reference errors</th><th>Repealed references</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
-      </div>
-      <div class="card">
-        <h2>Kernel-Proved Reference Findings</h2>
-        <p class="muted">Every item below is proved equal to the exact Lean <code>decide</code> theorem in <code>Gen/*.lean</code>.</p>
         <div id="faults-list"></div>
-      </div>
+      </details>
     </section>
-
-    <!-- TAB 4: Corpus Browser -->
-    <section id="tab-corpus" class="panel">
-      <div class="card">
-        <h2>Browse RTA, All 8 Regulations, LTB Rules, Guidelines &amp; Forms</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>Filter by Instrument / Collection</label>
-            <select id="corpus-filter">
-              <option value="ALL">All Formal Instruments (725 sections)</option>
-              <option value="S.O. 2006, c. 17">Residential Tenancies Act, 2006 (S.O. 2006, c. 17)</option>
-              <option value="O. Reg. 516/06">O. Reg. 516/06 — General</option>
-              <option value="O. Reg. 517/06">O. Reg. 517/06 — Maintenance Standards</option>
-              <option value="O. Reg. 394/10">O. Reg. 394/10 — Suite Meters</option>
-              <option value="O. Reg. 9/18">O. Reg. 9/18 — Standard Lease</option>
-              <option value="O. Reg. 906/21">O. Reg. 906/21 — Form of Production Order</option>
-              <option value="O. Reg. 178/26">O. Reg. 178/26 — Limits on Board's Review Powers</option>
-              <option value="O. Reg. 240/26">O. Reg. 240/26 — Prescribed Period of Time</option>
-              <option value="O. Reg. 308/26">O. Reg. 308/26 — N4 Notice Form</option>
-              <option value="LTB Rules of Procedure">LTB Rules of Procedure</option>
-              <option value="GUIDELINES">LTB Interpretation Guidelines &amp; Practice Directions (29)</option>
-              <option value="FORMS">LTB Statutory Forms &amp; Standard Lease (36)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Filter Text / Section Number</label>
-            <input id="corpus-search" type="text" placeholder="e.g. 48.1, maintenance, heat, N12, review..." />
-          </div>
-        </div>
-        <div id="corpus-results"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: Optional Case Law (Open Data & CanLII / Firecrawl) -->
-    <section id="tab-caselaw" class="panel">
-      <div class="card">
-        <h2>Ontario Open Data Catalogue — Final LTB Orders (No API Key Needed)</h2>
-        <p class="muted">
-          Queries Ontario’s public CKAN API directly for <a href="https://data.ontario.ca/dataset/ltb-order-catalogue" target="_blank" rel="noopener">LTB Order Catalogue (2026 final orders)</a> via the local server.
-        </p>
-        <div class="search-row">
-          <input id="od-query" type="text" placeholder="Search orders by application type (L1, L2, T2, T6), city, or keyword..." />
-          <button class="primary" id="od-btn">Search Open Data</button>
-        </div>
-        <div id="od-results"></div>
-      </div>
-
-      <div class="card">
-        <h2>CanLII (<code>onltb</code>) &amp; Optional Firecrawl Full-Text Fetch</h2>
-        <p class="muted">
-          Optional: supply your own free <a href="https://github.com/canlii/API_documentation/blob/master/EN.md" target="_blank" rel="noopener">CanLII API key</a> for structured <code>onltb</code> metadata, and/or a <a href="https://firecrawl.dev" target="_blank" rel="noopener">Firecrawl API key</a> to pull full decision text from CanLII URLs. Keys stay in your browser’s <code>localStorage</code> and are never written to disk.
-        </p>
-        <div class="form-grid">
-          <div class="field">
-            <label>CanLII API Key (optional)</label>
-            <input id="key-canlii" type="password" placeholder="Paste CanLII API key..." />
-          </div>
-          <div class="field">
-            <label>Firecrawl API Key (optional)</label>
-            <input id="key-firecrawl" type="password" placeholder="Paste fc-... key..." />
-          </div>
-        </div>
-        <div class="search-row">
-          <input id="canlii-q" type="text" placeholder="Filter recent CanLII onltb decisions (e.g. N12, bad faith, arrears)..." />
-          <button class="primary" id="canlii-btn">Query CanLII</button>
-        </div>
-        <div id="canlii-results"></div>
-
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-        <h3>Fetch Full Decision Text via Firecrawl</h3>
-        <div class="search-row">
-          <input id="fc-url" type="text" placeholder="https://www.canlii.org/en/on/onltb/doc/..." />
-          <button class="secondary" id="fc-btn">Fetch Markdown</button>
-        </div>
-        <div id="fc-results"></div>
-      </div>
+    <section class="panel" id="privacy" hidden>
+      <h1>Privacy</h1>
+      <p>When you ask a question, we save the text, the time and whether you picked an example in a private database. This helps us improve the answers.</p>
+      <p>Leave out names, addresses, case numbers and other personal details. We don’t save drafts or quick check answers. We don’t include your IP address or device in the question log.</p>
+      <p><a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> counts visits and question submissions. We keep the question text out of analytics.</p>
+      <p>Board searches go to Ontario Open Data or CanLII. If you request a full decision, Firecrawl receives its link. We forward keys to the service you choose without saving them in the question log.</p>
     </section>
   </main>
-
-  <script src="app.js"></script>
+  <footer><span>General information only. For legal advice, <a href="https://www.legalaid.on.ca/legal-clinics/">find a legal clinic</a>.</span><a href="#about">How it works</a><a href="#privacy">Privacy</a></footer>
 </body>
 </html>
