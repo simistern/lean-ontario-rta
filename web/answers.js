@@ -10,14 +10,14 @@ const topics = [
   },
   {
     title: "How much rent can go up",
-    match: /^(?=.*\brent\b)(?=.*\b(?:increas\w*|rais\w*|hik\w*|go up|guideline)\b)(?=.*\b(?:how much|maximum|limit|guideline|percent\w*|2026|2027)\b)/,
+    match: /^(?!.*\b(?:notice|how often|how long|days|months)\b)(?=.*\brent\b)(?=.*\b(?:increas\w*|rais\w*|hik\w*|go up|guideline|how much more)\b)(?=.*\b(?:how much|maximum|limit|guideline|percent\w*|2026|2027|by \d+)\b)/,
     text: "Ontario’s rent increase guideline is 2.1% for 2026 and 1.9% for 2027. It generally limits increases for rent-controlled homes. Some increases above the guideline are allowed, for example with a Board order.",
     sections: "120 6.1 126 121 123", forms: "N1 N10 L5", guides: [14],
     source: ["Ontario’s annual rent increase guideline", "https://www.ontario.ca/page/residential-rent-increases"],
   },
   {
     title: "Rent increases", primary: ["N1", "N2"],
-    match: /\b(?:rent (?:increase\w*|rais\w*|hik\w*|go(?:es|ing)? up|went up|guideline)|(?:increas\w*|rais\w*|hik\w*|upping) (?:\w+ ){0,3}rent|above (?:the )?guideline|agi)\b/,
+    match: /\b(?:rent (?:(?:is |was |being ){0,2}(?:increas\w*|rais\w*|hik\w*)|go(?:es|ing)? up|went up|guideline)|(?:increas\w*|rais\w*|hik\w*|upping) (?:\w+ ){0,3}rent|above (?:the )?guideline|agi)\b/,
     text: "A landlord can usually raise your rent once every 12 months, starting one year after your tenancy begins. They must give at least 90 days’ written notice on the proper form.",
     sections: "116 119 120 6.1 126", forms: "N1 N2 N10 L5", guides: [14],
     source: ["Ontario’s annual rent increase guideline", "https://www.ontario.ca/page/residential-rent-increases"],
@@ -37,7 +37,7 @@ const topics = [
   },
   {
     title: "When a landlord can enter",
-    match: /\b(?:enter(?:s|ed|ing)?(?! (?:into )?(?:a |an |the )?(?:lease|agreement|contract|tenancy))|entry|access (?:my|the) (?:unit|apartment|home)|(?:come|coming|came|walk\w*|let themselves) (?:in|into|inside|over)|inspection\w*|showing\w*)\b/,
+    match: /\b(?:enter(?:s|ed|ing)?(?! (?:into )?(?:a |an |the )?(?:lease|agreement|contract|tenancy))|entry|access (?:my|the) (?:unit|apartment|home)|(?:comes?|coming|came|walk\w*|let themselves) (?:in|into|inside|over)|inspection\w*|showing\w*)\b/,
     text: "For repairs or an inspection, your landlord must give at least 24 hours’ written notice with the reason, date and time. They must come between 8 a.m. and 8 p.m. Emergencies, your permission at the time, agreed cleaning and some showings are exceptions.",
     sections: "27 26", guides: [19],
   },
@@ -118,6 +118,13 @@ const topics = [
     sections: "105 106",
   },
   {
+    title: "Water, electricity and other essential services",
+    match: /^(?=.*\b(?:water|electricity|power|gas|heat|utilities|vital service\w*)\b)(?=.*\b(?:shut|off|disconnect\w*|cut|interfer\w*|withhold\w*)\b)/,
+    text: "A landlord can’t deliberately cut off essential services such as water or electricity to collect unpaid rent. You can ask the Landlord and Tenant Board for help using form T2.",
+    sections: "21 29 31", forms: "T2", guides: [6],
+    source: ["The Board’s guide to tenant rights", "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/06%20-%20Tenants%20Rights.html"],
+  },
+  {
     title: "Heat in Toronto rentals",
     match: /\b(?:heat|heating|temperature|too cold)\b/,
     text: "In Toronto, if the landlord normally pays for heat, they must keep the home at least 21°C from October 1 to May 15. Other municipalities may have different rules.",
@@ -164,8 +171,15 @@ const topics = [
     source: ["How a landlord can end a tenancy", "https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Landlord%20Can%20End%20a%20Tenancy%20%28EN%29.html"],
   },
   {
+    title: "Ending a lease early", primary: ["N11"],
+    match: /\b(?:(?:leave|move out|end (?:my |the |a )?(?:lease|tenancy)) early|break(?:ing)? (?:my |the |a )?lease|(?:get out of|cancel) (?:my |a )?lease)\b/,
+    text: "You can ask your landlord to agree in writing to an earlier end date using form N11. If they don’t agree, you may have other options, such as asking to transfer the lease to another tenant. Moving out on its own may leave you owing rent.",
+    sections: "37 95 96", forms: "N11 N9",
+    source: ["The Board’s guide to ending a tenancy early", "https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Tenant%20Can%20End%20their%20Tenancy%20%28EN%29.html"],
+  },
+  {
     title: "Giving notice to move out", primary: ["N9"],
-    match: /\b(?:i|we|tenant|notice to)\b.*\b(?:mov(?:e|ing) out|end (?:my|the|a) (?:lease|tenancy)|give (?:my |the )?landlord notice)\b/,
+    match: /\b(?:i|we|tenant|notice to)\b.*\b(?:mov(?:e|ing) out|end (?:my|the|a) (?:lease|tenancy)|give (?:my |the )?landlord notice)\b|\bnotice (?:do|should|must) (?:i|we) (?:have to |need to )?give (?:my |our |the )?landlord\b/,
     text: "If you rent month to month, you usually give at least 60 days’ notice ending on the last day of a rental month. Daily and weekly tenants usually need 28 days. For a fixed lease, the usual end date is the last day of the term.",
     sections: "44 47", forms: "N9",
   },

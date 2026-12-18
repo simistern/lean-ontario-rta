@@ -81,3 +81,15 @@ test("a companion PDF does not replace the actual form", () => {
   assert.match(html("T5"), /\/T5\.pdf"/);
   assert.match(html("T5"), /T5_Schedule of Parties/);
 });
+
+test("rent notice questions do not get the percentage limit", () => {
+  for (const q of [
+    "How much notice does my landlord need to give for a rent increase?",
+    "How much notice to increase rent in 2027?",
+    "My rent is being raised, how much notice should I get?",
+  ]) assert.match(lead(q), /90 days/, q);
+  assert.match(lead("Can they raise the rent by 10%?"), /2.1%.*1.9%/);
+  assert.match(lead("How many days notice do I need to give my landlord?"), /60 days/);
+  assert.match(lead("Can my landlord turn off my water?"), /essential services/);
+  assert.match(lead("Can I leave early?"), /N11/);
+});
