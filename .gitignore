@@ -10,3 +10,4 @@ web/dist/
 .vercel
 .env*.local
 /dist/
+.env*
